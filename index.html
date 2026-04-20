@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>🐚 Terminal Web · Guía de GitHub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0a0e1a;
+            font-family: 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .terminal-window {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0c0f1c;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.15);
+            border: 1px solid #2a3a3a;
+            overflow: hidden;
+        }
+
+        .terminal-bar {
+            background: #1a1f2e;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #2a3a3a;
+        }
+        .terminal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .term-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .term-btn.red { background: #ff5f56; }
+        .term-btn.yellow { background: #ffbd2e; }
+        .term-btn.green { background: #27c93f; }
+        .terminal-title {
+            color: #9aaebf;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        .search-area {
+            display: flex;
+            gap: 6px;
+            background: #0a0e1a;
+            padding: 4px 12px;
+            border-radius: 24px;
+            border: 1px solid #2a3a3a;
+        }
+        .search-area input {
+            background: transparent;
+            border: none;
+            color: #c3e88d;
+            font-family: monospace;
+            font-size: 0.8rem;
+            outline: none;
+            width: 140px;
+        }
+        .search-area input::placeholder { color: #5a6e6e; }
+        .search-area button {
+            background: none;
+            border: none;
+            color: #7cb342;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .help-icon, .checklist-icon {
+            background: #1a2a2a;
+            border: 1px solid #2a3a3a;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            color: #c3e88d;
+        }
+
+        .tree-panel {
+            background: #0c0f1c;
+            padding: 1rem;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 70vh;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tree-container {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: clamp(0.7rem, 4vw, 0.85rem);
+            line-height: 1.5;
+            white-space: pre;
+            color: #ffcb6b;
+        }
+        .tree-line {
+            display: block;
+            white-space: pre;
+        }
+        .node-link {
+            color: #89ddff;
+            text-decoration: none;
+            font-weight: 500;
+            background: #1a2a2a;
+            padding: 2px 6px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-block;
+        }
+        .node-link:active {
+            background: #7cb342;
+            color: #0c0f1c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-card {
+            background: #0c0f1c;
+            border: 1px solid #7cb342;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,255,0,0.2);
+        }
+        .modal-header {
+            background: #1a1f2e;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a3a3a;
+        }
+        .modal-header h3 {
+            color: #7cb342;
+            font-size: 1rem;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: #ffaa66;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+            color: #c3e88d;
+            background: #0c0f1c;
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .modal-footer {
+            padding: 10px;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            border-top: 1px solid #2a3a3a;
+            background: #0b0f17;
+        }
+        .btn-study {
+            background: #1a3a2a;
+            border: 1px solid #7cb342;
+            color: #c3e88d;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        .btn-sec {
+            background: #1a2a2a;
+            border: 1px solid #5a6e6e;
+            color: #c3e88d;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+            padding: 6px 8px;
+            background: #0b0f17;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        .checklist-item input {
+            width: 20px;
+            height: 20px;
+            accent-color: #7cb342;
+            cursor: pointer;
+        }
+        .checklist-item label {
+            flex: 1;
+            color: #c3e88d;
+            cursor: pointer;
+        }
+        .checked-label {
+            text-decoration: line-through;
+            color: #6a7a6a;
+        }
+        .reset-checklist {
+            background: #2a1e1e;
+            border: 1px solid #8b5a2b;
+            color: #ffaa66;
+            padding: 8px;
+            border-radius: 24px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+            font-family: monospace;
+        }
+
+        .fab-checklist {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a3a2a;
+            border: 1px solid #7cb342;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            z-index: 99;
+            color: #c3e88d;
+            font-family: monospace;
+        }
+
+        .terminal-footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 0.8rem;
+            border-top: 1px solid #2a3a3a;
+            color: #5a6e6e;
+            background: #0b0f17;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 8px; }
+            .terminal-bar { flex-direction: column; align-items: stretch; }
+            .search-area { width: 100%; }
+            .search-area input { width: auto; }
+            .fab-checklist { padding: 8px 16px; font-size: 0.8rem; }
+            .tree-panel { padding: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="terminal-window">
+    <div class="terminal-bar">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="terminal-buttons">
+                <div class="term-btn red"></div>
+                <div class="term-btn yellow"></div>
+                <div class="term-btn green"></div>
+            </div>
+            <div class="terminal-title">🐚 developer@terminal:~/github_guide</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <div class="search-area">
+                <input type="text" id="searchInput" placeholder="buscar concepto...">
+                <button id="searchBtn">🔍</button>
+            </div>
+            <div class="checklist-icon" id="openChecklistBtn">📋 Progreso</div>
+            <div class="help-icon" id="helpBtn">❔ help</div>
+        </div>
+    </div>
+
+    <div class="tree-panel">
+        <div class="tree-container" id="treeContainer">
+            <pre id="treeRender" style="margin:0; font-family: inherit;"></pre>
+        </div>
+    </div>
+
+    <div class="terminal-footer">
+        🧠 Hecho en Venezuela · Desarrollado por Gerard Sieveres | Desliza horizontalmente para ver todo el árbol
+    </div>
+</div>
+
+<div id="conceptModal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle">📘 concepto</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button id="modalMarkStudied" class="btn-study">✔️ marcar estudiado</button>
+            <button id="modalCloseFooter" class="btn-sec">cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div id="checklistModal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>📋 Mi progreso de estudio</h3>
+            <button class="close-modal" id="closeChecklistModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="checklistModalBody">
+            <div id="checklistContainer"></div>
+            <button id="resetChecklistBtn" class="reset-checklist">⟳ Reiniciar todo el progreso</button>
+        </div>
+    </div>
+</div>
+
+<button class="fab-checklist" id="fabChecklistBtn">📋 Progreso</button>
+
+<script>
+// --------------------------------------------------------------
+// ÁRBOL: GUÍA DE GITHUB (estructura completa)
+// --------------------------------------------------------------
+const fullTree = `GITHUB - GUÍA COMPLETA
+│
+├── 1. ¿QUÉ ES GITHUB?
+│   ├── Definición
+│   ├── Historia (2008 → Microsoft 2018)
+│   ├── Diferencias: Git vs GitHub
+│   └── Modelo de negocio (Free, Team, Enterprise)
+│
+├── 2. CONCEPTOS FUNDAMENTALES
+│   │
+│   ├── Repositorio (repo)
+│   │   ├── Público vs privado
+│   │   ├── README.md
+│   │   ├── .gitignore
+│   │   └── Licencias
+│   │
+│   ├── Rama (branch)
+│   │   ├── Rama principal (main/master)
+│   │   ├── Ramas de desarrollo (dev, feature)
+│   │   └── Buenas prácticas de nombrado
+│   │
+│   ├── Commit
+│   │   ├── Mensajes convencionales
+│   │   ├── Firma con GPG
+│   │   └── Buenas prácticas
+│   │
+│   ├── Pull Request (PR)
+│   │   ├── Revisión de código
+│   │   ├── Discusión y aprobación
+│   │   └── Merge (fusión)
+│   │
+│   ├── Issues
+│   │   ├── Reporte de bugs
+│   │   ├── Solicitud de características
+│   │   ├── Etiquetas (labels)
+│   │   └── Milestones
+│   │
+│   ├── GitHub Actions
+│   │   ├── CI/CD (integración continua)
+│   │   ├── Workflows YAML
+│   │   └── Ejemplos comunes
+│   │
+│   └── GitHub Pages
+│       ├── Sitios estáticos gratuitos
+│       ├── Personalizar con Jekyll
+│       └── Dominio personalizado
+│
+├── 3. COMANDOS BÁSICOS (Git + GitHub CLI)
+│   │
+│   ├── git init, clone, add, commit, push, pull
+│   ├── git branch, checkout, merge, rebase
+│   ├── git remote, fetch, status, log
+│   ├── gh repo create, gh pr create, gh issue list
+│   └── gh auth login (autenticación)
+│
+├── 4. FLUJO DE TRABAJO TÍPICO (Git Flow simplificado)
+│   ├── Fork del repositorio
+│   ├── Clonar localmente
+│   ├── Crear rama feature
+│   ├── Realizar commits
+│   ├── Abrir Pull Request
+│   ├── Revisión y merge
+│   └── Sincronizar con upstream
+│
+├── 5. COLABORACIÓN Y COMUNIDAD
+│   ├── Stars y watchers
+│   ├── Forks
+│   ├── Seguir a otros usuarios
+│   ├── Organizaciones y equipos
+│   └── GitHub Sponsors
+│
+└── 6. SEGURIDAD Y BUENAS PRÁCTICAS
+    ├── Claves SSH y GPG
+    ├── Secretos en Actions
+    ├── Dependabot (alertas de seguridad)
+    ├── CodeQL (análisis estático)
+    └── Protección de ramas (rulesets)`;
+
+// --------------------------------------------------------------
+// DICCIONARIO DE EXPLICACIONES (completo)
+// --------------------------------------------------------------
+const explanations = {
+    "GITHUB - GUÍA COMPLETA": "Plataforma de desarrollo colaborativo basada en Git que permite alojar repositorios, gestionar proyectos y colaborar con otros desarrolladores.",
+    "¿QUÉ ES GITHUB?": "Servicio de alojamiento de repositorios Git con funcionalidades sociales y de gestión de proyectos. Es el hogar de millones de proyectos open source.",
+    "Definición": "GitHub es una plataforma de control de versiones y colaboración que permite a desarrolladores trabajar juntos en proyectos desde cualquier lugar.",
+    "Historia (2008 → Microsoft 2018)": "Fundado en 2008 por Tom Preston-Werner, Chris Wanstrath y PJ Hyett. Adquirido por Microsoft en 2018 por 7.500 millones de dólares.",
+    "Diferencias: Git vs GitHub": "Git es el sistema de control de versiones (local). GitHub es un servicio en la nube que aloja repositorios Git y añade funcionalidades sociales y de gestión.",
+    "Modelo de negocio (Free, Team, Enterprise)": "Free: repositorios públicos ilimitados, colaboradores ilimitados. Team: repositorios privados, control de acceso. Enterprise: autohospedado o nube con cumplimiento.",
+    "CONCEPTOS FUNDAMENTALES": "Términos esenciales para entender y usar GitHub eficazmente.",
+    "Repositorio (repo)": "Almacén donde se guarda todo el código, historial de cambios y archivos relacionados. Puede ser público o privado.",
+    "Público vs privado": "Público: visible para cualquiera. Privado: solo accesible para ti y los colaboradores que invites.",
+    "README.md": "Archivo de documentación principal. Se muestra en la página principal del repositorio. Escrito en Markdown.",
+    ".gitignore": "Archivo que lista archivos/carpetas que Git debe ignorar (ej. node_modules, .env).",
+    "Licencias": "Definen cómo otros pueden usar, modificar y distribuir tu código. Ejemplos: MIT, GPL, Apache.",
+    "Rama (branch)": "Línea de desarrollo independiente que permite trabajar en paralelo sin afectar la rama principal.",
+    "Rama principal (main/master)": "Rama por defecto donde reside la versión estable del proyecto. Se recomienda llamarla 'main'.",
+    "Ramas de desarrollo (dev, feature)": "Ramas temporales para desarrollar nuevas funcionalidades o corregir errores.",
+    "Buenas prácticas de nombrado": "Usar prefijos: feature/, bugfix/, hotfix/, release/. Ejemplo: feature/login-page.",
+    "Commit": "Instantánea de los cambios en el repositorio con un mensaje descriptivo. Es la unidad básica del historial de Git.",
+    "Mensajes convencionales": "Formato: <tipo>(ámbito): <descripción>. Tipos: feat, fix, docs, style, refactor, test, chore.",
+    "Firma con GPG": "Permite verificar la autenticidad de un commit mediante una clave GPG. GitHub muestra un badge 'Verified'.",
+    "Buenas prácticas": "Commits atómicos (un cambio lógico por commit), mensajes claros, no incluir archivos grandes o secretos.",
+    "Pull Request (PR)": "Solicitud para fusionar cambios de una rama a otra. Permite revisión de código, discusión y aprobación antes del merge.",
+    "Revisión de código": "Colaboradores revisan los cambios, comentan líneas específicas y solicitan modificaciones.",
+    "Discusión y aprobación": "Los revisores pueden aprobar (approve) o solicitar cambios (request changes).",
+    "Merge (fusión)": "Una vez aprobado, el PR se fusiona con la rama destino. Puede ser merge commit, squash o rebase.",
+    "Issues": "Sistema de seguimiento de tareas, bugs y propuestas. Cada issue tiene un número único y puede ser asignado.",
+    "Reporte de bugs": "Descripción detallada de un error, pasos para reproducirlo y entorno afectado.",
+    "Solicitud de características": "Propuesta de nueva funcionalidad o mejora, con justificación y casos de uso.",
+    "Etiquetas (labels)": "Categorías para clasificar issues: bug, enhancement, documentation, good first issue, help wanted.",
+    "Milestones": "Hitos que agrupan issues y PRs para un objetivo específico (ej. versión 1.0).",
+    "GitHub Actions": "Plataforma de automatización que permite ejecutar flujos de trabajo (CI/CD) directamente en GitHub.",
+    "CI/CD (integración continua)": "CI: ejecuta pruebas y validaciones automáticamente. CD: despliega la aplicación si pasa las pruebas.",
+    "Workflows YAML": "Archivos .yml dentro de .github/workflows que definen eventos, jobs y pasos.",
+    "Ejemplos comunes": "Ejecutar pruebas unitarias, compilar código, desplegar en AWS/Netlify/Vercel, publicar paquetes npm.",
+    "GitHub Pages": "Servicio de alojamiento de sitios web estáticos directamente desde un repositorio.",
+    "Sitios estáticos gratuitos": "HTML, CSS, JS y archivos estáticos. Ideal para documentación, portfolios o blogs.",
+    "Personalizar con Jekyll": "GitHub Pages soporta Jekyll, un generador de sitios estáticos integrado.",
+    "Dominio personalizado": "Permite usar tu propio dominio (ej. midominio.com) en lugar de username.github.io.",
+    "COMANDOS BÁSICOS (Git + GitHub CLI)": "Comandos esenciales para interactuar con Git y GitHub desde la terminal.",
+    "git init, clone, add, commit, push, pull": "init: crea repo local. clone: copia remoto. add: añade cambios. commit: guarda. push: sube. pull: descarga y fusiona.",
+    "git branch, checkout, merge, rebase": "branch: lista/crea ramas. checkout: cambia de rama. merge: fusiona ramas. rebase: reescribe el historial.",
+    "git remote, fetch, status, log": "remote: gestiona repos remotos. fetch: descarga cambios sin fusionar. status: estado actual. log: historial de commits.",
+    "gh repo create, gh pr create, gh issue list": "Comandos de GitHub CLI: crear repo, crear pull request, listar issues.",
+    "gh auth login (autenticación)": "Autentica GitHub CLI con tu cuenta, soporta token o inicio de sesión web.",
+    "FLUJO DE TRABAJO TÍPICO (Git Flow simplificado)": "Proceso estándar para contribuir a proyectos en GitHub.",
+    "Fork del repositorio": "Copia del repositorio original a tu cuenta de GitHub. Permite trabajar sin afectar el original.",
+    "Clonar localmente": "Descargar el fork a tu ordenador con git clone.",
+    "Crear rama feature": "git checkout -b feature/nueva-funcionalidad",
+    "Realizar commits": "git add . && git commit -m \"feat: añadir nueva funcionalidad\"",
+    "Abrir Pull Request": "Subir la rama (git push) y crear PR desde GitHub hacia el repositorio original.",
+    "Revisión y merge": "Los mantenedores revisan el código, discuten y finalmente fusionan.",
+    "Sincronizar con upstream": "Mantener el fork actualizado con el repositorio original mediante git pull upstream main.",
+    "COLABORACIÓN Y COMUNIDAD": "Formas de interactuar y contribuir al ecosistema de GitHub.",
+    "Stars y watchers": "Star: marcar como favorito (similar a 'like'). Watcher: recibir notificaciones del repositorio.",
+    "Forks": "Copia de un repositorio en tu cuenta. Permite proponer cambios mediante Pull Requests.",
+    "Seguir a otros usuarios": "Ver actividad de otros desarrolladores en tu dashboard.",
+    "Organizaciones y equipos": "Cuentas compartidas para empresas o proyectos. Los equipos gestionan permisos y notificaciones.",
+    "GitHub Sponsors": "Programa que permite donar o recibir pagos mensuales para apoyar el desarrollo open source.",
+    "SEGURIDAD Y BUENAS PRÁCTICAS": "Medidas para proteger tu código y cuenta en GitHub.",
+    "Claves SSH y GPG": "SSH: conexión segura sin contraseña. GPG: firmar commits y tags para verificar autenticidad.",
+    "Secretos en Actions": "Variables cifradas (tokens, claves API) que los workflows pueden usar. Se configuran en Settings > Secrets.",
+    "Dependabot (alertas de seguridad)": "Herramienta que escanea dependencias y crea PRs automáticos para actualizar versiones vulnerables.",
+    "CodeQL (análisis estático)": "Motor de análisis de seguridad que encuentra vulnerabilidades en el código.",
+    "Protección de ramas (rulesets)": "Reglas que evitan fusiones sin revisiones, checks exitosos o firmas. Protege ramas críticas como main."
+};
+
+function getExplanation(node) {
+    let clean = node.trim();
+    if (explanations[clean]) return explanations[clean];
+    const lower = clean.toLowerCase();
+    for (let key in explanations) {
+        if (lower.includes(key.toLowerCase()) || key.toLowerCase().includes(lower)) {
+            return explanations[key];
+        }
+    }
+    return `📘 "${node}" es un concepto importante en GitHub. Puedes consultar la documentación oficial para más detalles.`;
+}
+
+// --------------------------------------------------------------
+// RENDER DEL ÁRBOL (con enlaces clickeables)
+// --------------------------------------------------------------
+function renderTree() {
+    const container = document.getElementById('treeRender');
+    container.innerHTML = '';
+    const lines = fullTree.split('\n');
+    for (let line of lines) {
+        const match = line.match(/^([│├└─\s]*)(.*)$/);
+        const prefix = match[1];
+        const nodeText = match[2].trim();
+        if (!nodeText || line.match(/^[│├└─\s]+$/)) {
+            container.appendChild(document.createTextNode(line + '\n'));
+            continue;
+        }
+        const span = document.createElement('span');
+        span.style.display = 'block';
+        span.style.whiteSpace = 'pre';
+        const prefixSpan = document.createElement('span');
+        prefixSpan.textContent = prefix;
+        const link = document.createElement('a');
+        link.className = 'node-link';
+        link.textContent = nodeText;
+        link.href = '#';
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            showExplanationModal(nodeText);
+        });
+        span.appendChild(prefixSpan);
+        span.appendChild(link);
+        container.appendChild(span);
+        container.appendChild(document.createTextNode('\n'));
+    }
+}
+
+// --------------------------------------------------------------
+// MODAL EXPLICACIÓN
+// --------------------------------------------------------------
+let currentConcept = "";
+const modal = document.getElementById('conceptModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+function showExplanationModal(concept) {
+    currentConcept = concept;
+    modalTitle.innerText = `📘 ${concept}`;
+    modalBody.innerText = getExplanation(concept);
+    modal.style.display = 'flex';
+}
+function closeModal() { modal.style.display = 'none'; }
+
+// --------------------------------------------------------------
+// CHECKLIST (progreso)
+// --------------------------------------------------------------
+const conceptosClave = [
+    "¿QUÉ ES GITHUB?", "Repositorio (repo)", "Rama (branch)", "Commit",
+    "Pull Request (PR)", "Issues", "GitHub Actions", "GitHub Pages",
+    "Comandos básicos (git)", "Flujo de trabajo típico", "Seguridad y buenas prácticas"
+];
+let checklist = {};
+function loadChecklist() {
+    const stored = localStorage.getItem("githubChecklist");
+    if (stored) checklist = JSON.parse(stored);
+    else conceptosClave.forEach(c => checklist[c] = false);
+}
+function saveChecklist() { localStorage.setItem("githubChecklist", JSON.stringify(checklist)); }
+function renderChecklist() {
+    const container = document.getElementById('checklistContainer');
+    if (!container) return;
+    container.innerHTML = "";
+    for (let c of conceptosClave) {
+        const div = document.createElement('div');
+        div.className = 'checklist-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checklist[c] || false;
+        cb.addEventListener('change', (e) => {
+            checklist[c] = e.target.checked;
+            saveChecklist();
+            renderChecklist();
+        });
+        const label = document.createElement('label');
+        label.textContent = c;
+        if (checklist[c]) label.classList.add('checked-label');
+        div.appendChild(cb);
+        div.appendChild(label);
+        container.appendChild(div);
+    }
+}
+function markCurrentAsStudied() {
+    let found = conceptosClave.find(c => currentConcept.includes(c) || c.includes(currentConcept));
+    if (found) {
+        checklist[found] = true;
+        saveChecklist();
+        renderChecklist();
+        modalBody.innerHTML += `<br><span style="color:#7cb342;">✅ Marcado "${found}" como estudiado</span>`;
+        setTimeout(() => { modalBody.innerText = getExplanation(currentConcept); }, 1500);
+    } else {
+        alert(`"${currentConcept}" no está en el checklist, pero puedes estudiarlo igual.`);
+    }
+}
+
+// --------------------------------------------------------------
+// MODAL CHECKLIST
+// --------------------------------------------------------------
+const checklistModal = document.getElementById('checklistModal');
+function openChecklistModal() {
+    renderChecklist();
+    checklistModal.style.display = 'flex';
+}
+function closeChecklistModal() { checklistModal.style.display = 'none'; }
+
+// --------------------------------------------------------------
+// BÚSQUEDA
+// --------------------------------------------------------------
+function searchNode() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!query) return;
+    const links = document.querySelectorAll('.node-link');
+    for (let link of links) {
+        if (link.textContent.toLowerCase().includes(query)) {
+            link.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            link.style.backgroundColor = '#7cb342';
+            link.style.color = '#0c0f1c';
+            setTimeout(() => {
+                link.style.backgroundColor = '';
+                link.style.color = '';
+            }, 1500);
+            showExplanationModal(link.textContent);
+            return;
+        }
+    }
+    if (explanations[query] || Object.keys(explanations).some(k => k.toLowerCase().includes(query))) {
+        showExplanationModal(query);
+    } else {
+        alert("Concepto no encontrado. Prueba con: pull request, branch, actions, fork, etc.");
+    }
+}
+
+// --------------------------------------------------------------
+// INICIALIZACIÓN
+// --------------------------------------------------------------
+window.onload = () => {
+    renderTree();
+    loadChecklist();
+
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+        if (e.target === checklistModal) closeChecklistModal();
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalCloseFooter').addEventListener('click', closeModal);
+    document.getElementById('modalMarkStudied').addEventListener('click', markCurrentAsStudied);
+    document.getElementById('openChecklistBtn').addEventListener('click', openChecklistModal);
+    document.getElementById('fabChecklistBtn').addEventListener('click', openChecklistModal);
+    document.getElementById('closeChecklistModalBtn').addEventListener('click', closeChecklistModal);
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+        if (confirm("¿Reiniciar todo el progreso?")) {
+            conceptosClave.forEach(c => checklist[c] = false);
+            saveChecklist();
+            renderChecklist();
+        }
+    });
+    document.getElementById('searchBtn').addEventListener('click', searchNode);
+    document.getElementById('searchInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchNode(); });
+    document.getElementById('helpBtn').addEventListener('click', () => {
+        alert("🐚 Terminal de estudio de GitHub:\n• Haz clic en cualquier nodo verde para ver su definición.\n• Usa el botón 'Progreso' para ver tu checklist.\n• Desliza horizontalmente para ver todo el árbol.\n• Busca conceptos con el campo de búsqueda.");
+    });
+};
+</script>
+</body>
+</html>
